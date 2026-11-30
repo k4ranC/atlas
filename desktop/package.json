@@ -1,0 +1,17 @@
+{
+  "name": "atlas-desktop",
+  "productName": "Atlas",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Atlas on the desktop: a tray / menu-bar client of the Atlas server",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron ."
+  },
+  "devDependencies": {
+    "electron": "45.3.2"
+  },
+  "optionalDependencies": {
+    "electron-liquid-glass": "1.1.1"
+  }
+}

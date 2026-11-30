@@ -1,0 +1,50 @@
+/* A desktop-app window around the HUD's own cards. style.css supplies the cards and the palette for
+   the time of day; this only takes away the page around them and adds the window's frame. */
+html, body.win { height: auto; background: transparent !important; overflow: hidden; }
+body.win::before, body.win::after { display: none !important; }   /* the HUD's sky: the desktop shows through instead */
+body.win { padding: 14px; user-select: none; }
+
+#frame {
+  /* solid until stage 4 puts the OS material behind it: in a transparent window on Windows even 96% alpha shows the desktop through */
+  background: rgb(255, 250, 244); border-radius: 20px; overflow: hidden;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .95), inset 0 0 0 1px var(--line),
+    0 1px 2px rgba(120, 70, 30, .10), 0 6px 14px -6px rgba(120, 70, 30, .22);
+}
+:root[data-phase="night"] #frame { background: rgb(48, 36, 54); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .12), inset 0 0 0 1px rgba(255, 255, 255, .08), 0 6px 14px -6px rgba(0, 0, 0, .4); }
+
+#winbar { display: flex; align-items: center; gap: 4px; height: 34px; padding: 0 8px 0 16px; -webkit-app-region: drag; }
+#wintitle { flex: 1; font-family: var(--mono); font-size: 10px; letter-spacing: .14em; text-transform: uppercase; color: var(--ink3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#winbar button { -webkit-app-region: no-drag; width: 26px; height: 26px; border-radius: 9px; display: grid; place-items: center; color: var(--ink3); background: none; border: 0; cursor: pointer; }
+#winbar button:hover { background: var(--rule); color: var(--ink); }
+#winbar svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+#pin[aria-pressed="true"] { color: var(--accent); }
+#pin[aria-pressed="true"] svg { fill: currentColor; }
+
+/* The cards sit flush in the window: the window is the card's frame now. */
+body.win #cards { padding: 0 10px 10px; overflow: visible; max-height: none; gap: 8px; }
+body.win .card { box-shadow: none; user-select: text; }
+body.win .card:only-child .cardx { display: none; }   /* one card: the window's own close does it */
+body.win #toast { bottom: 8px; }
+
+/* A card window is narrow, so style.css's phone rules (max-width: 900px) match it; it is still a mouse. */
+body.win .cardx { opacity: 0; width: 24px; height: 24px; top: 8px; right: 8px; font-size: 11px; }
+body.win .card:hover .cardx { opacity: 1; }
+body.win :is(.cacts button, .dsend, .ddiscard, .tapply) { min-height: 0; flex: 0 0 auto; }
+/* white fields on a white window need an edge to be seen */
+body.win :is(.dfields input, .dbody) { background: rgba(255, 255, 255, .8); border-color: var(--rule); }
+body.win :is(.dfields input, .dbody):focus { border-color: rgba(var(--accent-rgb), .6); }
+:root[data-phase="night"] body.win :is(.dfields input, .dbody) { background: rgba(255, 255, 255, .07); border-color: rgba(255, 255, 255, .12); color: var(--ink); }
+
+/* ---------------------------------------------------------------- on an OS material (the app's glass.js)
+   The window is the glass: no margin, no drawn shadow (the OS casts one), the OS's corners. A warm wash
+   by day, plum at night, a bright top edge, and the cards a shade lighter than the glass around them. */
+html[data-material] body.win { padding: 0; }
+html[data-material] #frame { border-radius: 0; background: rgba(255, 246, 236, .46);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .85), inset 0 0 0 1px rgba(255, 255, 255, .14); }
+/* Liquid Glass is very clear: dim it enough that text stays readable over a busy page behind */
+html[data-material="glass"] #frame { background: rgba(255, 250, 244, .42); border-radius: 18px; }
+html[data-material="vibrancy"] #frame { border-radius: 10px; }
+:root[data-phase="night"][data-material] #frame { background: rgba(40, 28, 46, .42); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .2), inset 0 0 0 1px rgba(255, 255, 255, .06); }
+:root[data-phase="night"][data-material="glass"] #frame { background: rgba(34, 24, 40, .5); }
+html[data-material] body.win .card { background: rgba(255, 255, 255, .55); border-color: rgba(255, 255, 255, .6); }
+:root[data-phase="night"][data-material] body.win .card { background: rgba(255, 255, 255, .06); border-color: rgba(255, 255, 255, .1); }

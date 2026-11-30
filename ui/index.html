@@ -1,0 +1,355 @@
+<!doctype html>
+<html lang="en" data-theme="light" data-phase="morning">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#FDECD4">
+<title>Atlas</title>
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/icon.png">
+<link rel="icon" href="/icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<link rel="stylesheet" href="/style.css?v=37">
+</head>
+<body>
+<!-- The sky: a warm wash that follows the clock, with three slow drifting blooms of colour. -->
+<div id="sky" aria-hidden="true"><i class="blob b1"></i><i class="blob b2"></i><i class="blob b3"></i></div>
+<!-- Old decorations the client script still looks up; kept as empty, hidden hooks. -->
+<div id="aurora" hidden></div><div id="grid" hidden></div><div id="scan" hidden></div><div id="grain" hidden></div>
+
+<header id="top" class="glass">
+  <div class="brand">
+    <button id="orbwrap" title="Atlas: click to talk"><canvas id="orb" width="120" height="120"></canvas></button>
+    <div class="hello">
+      <b id="greet">Hello</b>
+      <span class="under"><span id="clock">--:--</span><i class="dotsep"></i><span id="ptime"></span><i class="dotsep"></i><span id="status"><i></i><span id="statustext">Ready</span></span></span>
+    </div>
+  </div>
+  <div class="sys">
+    <button class="chip" id="syschip" title="Connections, weather, habits and recent changes"><span class="dot" id="sysdot"></span><span id="sys">Offline</span><span id="issue"></span></button>
+    <span id="chips"></span>
+    <span id="presence" class="chip quiet" title="Where you are now">Away</span>
+    <span id="model" class="chip quiet" title="Model handling the current request">model</span>
+    <span class="panes" id="panes" title="Choose what is on screen">
+      <button class="chip pane" data-pane="desk">Desk</button>
+      <button class="chip pane" data-pane="chat">Chat</button>
+      <button class="chip pane" data-pane="board" id="railbtn">Board<span class="badge" id="railcount">0</span></button>
+    </span>
+    <button id="gear" title="Settings"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3h.1a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8v.1a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
+  </div>
+</header>
+
+<main id="stage">
+  <!-- ================================================== the desk -->
+  <div id="desk">
+    <!-- Right now: the one glance. The title and the timeline come from home.js; the four numbers from desk.js. -->
+    <section id="now" class="glass hero" style="--i:0">
+      <div class="hleft">
+        <p class="eyebrow"><span id="deskday">&mdash;</span></p>
+        <h1 id="nowtitle">Getting your day&hellip;</h1>
+        <p id="nowsub" class="muted">&nbsp;</p>
+      </div>
+      <div class="hright">
+        <div class="tlhead"><span>Today</span><span id="tlnow" class="muted"></span></div>
+        <div id="timeline" class="timeline"><p class="dim">Reading the diary&hellip;</p></div>
+      </div>
+      <div class="hstats">
+          <div class="hs"><b id="gnext">&mdash;</b><span id="gnextlab">nothing next</span></div>
+          <div class="hs"><b id="gdue">&mdash;</b><span id="gduelab">no deadlines</span></div>
+          <div class="hs"><b id="gtoday">&mdash;</b><span>left today</span></div>
+          <div class="hs"><b id="gstudy">&mdash;</b><span>unread mail</span></div>
+        </div>
+    </section>
+
+    <nav id="dtabs" class="dtabs glass" style="--i:1">
+      <button class="dtab on" data-dtab="today">Today</button>
+      <button class="dtab" data-dtab="study">Study</button>
+      <button class="dtab" data-dtab="plan">Plan</button>
+      <button class="dtab" data-dtab="life">Life</button>
+      <button class="dtab" data-dtab="ventures">Ventures</button>
+      <button class="dtab" data-dtab="team">Team</button>
+      <button class="dtab" data-dtab="board">Whiteboard</button>
+    </nav>
+
+    <!-- ---------------------------------------------- Today -->
+    <div class="grid3" data-tab="today">
+      <section class="block" style="--i:2">
+        <div class="bhead"><span class="bicon">&#128276;</span>Up next</div>
+        <div id="upnext" class="upnext"><p class="dim">Loading&hellip;</p></div>
+      </section>
+      <section class="block span2" style="--i:3">
+        <div class="bhead"><span class="bicon">&#128218;</span>Courses right now</div>
+        <div id="courses" class="courses"><p class="dim">Loading&hellip;</p></div>
+      </section>
+      <section class="block timer" id="studycard" style="--i:4">
+        <div class="tring"><svg viewBox="0 0 120 120"><circle class="tbg" cx="60" cy="60" r="52"/><circle id="tarc" class="tarc" cx="60" cy="60" r="52"/></svg><span id="tclock">25:00</span></div>
+        <p id="tlabel" class="dim">No study block running</p>
+        <div class="tbtns">
+          <button class="pill" data-study="25">25 min</button>
+          <button class="pill" data-study="50">50 min</button>
+          <button class="pill danger" id="tstop" hidden>Stop</button>
+        </div>
+      </section>
+      <section class="block" style="--i:5">
+        <div class="bhead"><span class="bicon">&#9745;</span>This week</div>
+        <div id="tasks" class="tasks"><p class="dim">Loading&hellip;</p></div>
+      </section>
+      <section class="block" style="--i:6">
+        <div class="bhead"><span class="bicon">&#128293;</span>Habits</div>
+        <div id="habits" class="mlist"><p class="dim">Loading&hellip;</p></div>
+      </section>
+    </div>
+
+    <section class="block capture" data-tab="today" id="capblock" style="--i:7">
+      <form id="capform" class="capform">
+        <span class="bicon">&#9889;</span>
+        <input id="capin" type="text" placeholder="Anything on your mind. One line, filed for you." autocomplete="off">
+        <select id="capkind"><option value="idea">Idea</option><option value="goal">Goal</option><option value="note">Note</option><option value="topic">Topic to learn</option></select>
+        <button class="pill solid" type="submit">Capture</button>
+      </form>
+      <div class="acts">
+        <button class="act" data-act="lecture">&#128218; Lecture note</button>
+        <button class="act" data-act="task">&#9745; Remind me</button>
+        <button class="act" data-act="assignment">&#128197; Deadline</button>
+        <button class="act" data-act="note">&#9999; Quick note</button>
+        <button class="act" data-act="study">&#9201; Study block</button>
+      </div>
+    </section>
+
+    <!-- ---------------------------------------------- Study -->
+    <div class="grid2" data-tab="study" hidden>
+      <section class="block">
+        <div class="bhead"><span class="bicon">&#9993;</span>School inbox</div>
+        <div id="inbox" class="mlist"><p class="dim">Loading&hellip;</p></div>
+      </section>
+      <section class="block">
+        <div class="bhead"><span class="bicon">&#127979;</span>Course updates</div>
+        <div id="updates" class="mlist"><p class="dim">Loading&hellip;</p></div>
+      </section>
+    </div>
+
+    <section class="block" data-tab="study" hidden>
+      <div class="bhead"><span class="bicon">&#128197;</span>Assignments</div>
+      <div class="tabs" id="dltabs">
+        <button class="tab on" data-dl="all">All</button>
+        <button class="tab" data-dl="soon">Next 14 days</button>
+        <button class="tab" data-dl="module">By module</button>
+      </div>
+      <div id="deadlines" class="dtable"><p class="dim">Loading&hellip;</p></div>
+    </section>
+
+    <div class="grid2" data-tab="study" hidden>
+      <section class="block">
+        <div class="bhead"><span class="bicon">&#128467;</span>This week's lectures</div>
+        <div id="schedule" class="mlist"><p class="dim">Loading&hellip;</p></div>
+      </section>
+      <section class="block">
+        <div class="bhead"><span class="bicon">&#128221;</span>Lecture notes</div>
+        <div id="notes" class="notes"><p class="dim">Loading&hellip;</p></div>
+      </section>
+      <section class="block">
+        <div class="bhead"><span class="bicon">&#127891;</span>Grades</div>
+        <div id="grades" class="mlist"><p class="dim">Loading&hellip;</p></div>
+        <form class="mini" data-form="grade">
+          <input name="module" placeholder="Module (HPC)"><input name="title" placeholder="What was marked">
+          <input name="value" type="number" step="0.1" placeholder="Mark /100"><input name="weight" type="number" step="0.5" placeholder="Weight %">
+          <button class="pill" type="submit">Add</button>
+        </form>
+      </section>
+      <section class="block">
+        <div class="bhead"><span class="bicon">&#129517;</span>Topics and confidence</div>
+        <div id="topics" class="mlist"><p class="dim">Loading&hellip;</p></div>
+        <form class="mini" data-form="topic">
+          <input name="module" placeholder="Module (Algorithms)"><input name="title" placeholder="Topic">
+          <select name="value"><option value="1">1 lost</option><option value="2">2 shaky</option><option value="3" selected>3 ok</option><option value="4">4 good</option><option value="5">5 could teach it</option></select>
+          <button class="pill" type="submit">Add</button>
+        </form>
+      </section>
+      <section class="block">
+        <div class="bhead"><span class="bicon">&#128100;</span>Programme</div>
+        <dl class="props">
+          <dt>Programme</dt><dd>&mdash;</dd>
+          <dt>Year</dt><dd>&mdash;</dd>
+          <dt>Term</dt><dd id="deskterm">Semester 1</dd>
+          <dt>Credits</dt><dd id="pcredits">&mdash;</dd>
+          <dt>Where</dt><dd id="deskwhere">&mdash;</dd>
+        </dl>
+      </section>
+    </div>
+
+    <!-- ---------------------------------------------- Plan -->
+    <div class="grid2" data-tab="plan" hidden>
+      <section class="block">
+        <div class="bhead"><span class="bicon">&#127919;</span>This week's priorities</div>
+        <div id="priorities" class="mlist"><p class="dim">Loading&hellip;</p></div>
+      </section>
+      <section class="block">
+        <div class="bhead"><span class="bicon">&#128161;</span>Ideas inbox</div>
+        <div id="ideas" class="mlist"><p class="dim">Loading&hellip;</p></div>
+      </section>
+    </div>
+    <section class="block" data-tab="plan" hidden>
+      <div class="bhead"><span class="bicon">&#128230;</span>Projects and goals</div>
+      <div id="goals" class="mlist"><p class="dim">Loading&hellip;</p></div>
+      <form class="mini" data-form="project">
+        <input name="title" placeholder="New project"><input name="area" placeholder="Area (study, health, money)">
+        <button class="pill" type="submit">Add project</button>
+      </form>
+      <form class="mini" data-form="goal">
+        <input name="title" placeholder="New goal"><select name="parent" id="goalparent"><option value="">No project</option></select>
+        <button class="pill" type="submit">Add goal</button>
+      </form>
+    </section>
+    <section class="block" data-tab="plan" hidden>
+      <div class="bhead"><span class="bicon">&#128198;</span>Month at a glance</div>
+      <div id="movr" class="movr"></div>
+      <div class="monthbar"><button id="mprev" title="Previous month">&#8249;</button><b id="mlabel">&mdash;</b><button id="mnext" title="Next month">&#8250;</button></div>
+      <div id="month" class="month"><p class="dim">Loading&hellip;</p></div>
+    </section>
+
+    <!-- ---------------------------------------------- Life -->
+    <div class="grid2" data-tab="life" hidden>
+      <section class="block">
+        <div class="bhead"><span class="bicon">&#9992;</span>Trips</div>
+        <div id="trips" class="mlist"><p class="dim">Loading&hellip;</p></div>
+        <form class="mini" data-form="trip">
+          <input name="title" placeholder="Where"><input name="date" type="date">
+          <input name="note" placeholder="Itinerary, places, bookings">
+          <button class="pill" type="submit">Add trip</button>
+        </form>
+      </section>
+      <section class="block">
+        <div class="bhead"><span class="bicon">&#128101;</span>People</div>
+        <div id="people" class="mlist"><p class="dim">Loading&hellip;</p></div>
+      </section>
+    </div>
+
+    <!-- ---------------------------------------------- Ventures / Team / Whiteboard -->
+    <section class="block" data-tab="ventures" hidden>
+      <div class="bhead"><span class="bicon">&#128640;</span>Ventures</div>
+      <div id="ventures" class="mlist"><p class="dim">Loading&hellip;</p></div>
+    </section>
+    <section class="block" data-tab="team" hidden>
+      <div class="bhead"><span class="bicon">&#129302;</span>Agent team</div>
+      <div class="teamform"><input id="teamgoal" placeholder="Give the team a goal&hellip;"><button id="teamgo" class="pill solid">Send the team</button></div>
+      <div id="team" class="mlist"><p class="dim">Loading&hellip;</p></div>
+    </section>
+    <section class="block" data-tab="board" hidden>
+      <div class="bhead"><span class="bicon">&#9998;</span>Whiteboard</div>
+      <div class="wbtools">
+        <button class="pill on" data-wb="#3b2a24">Ink</button>
+        <button class="pill" data-wb="#d9772b">Amber</button>
+        <button class="pill" data-wb="#2a7f8f">Teal</button>
+        <button class="pill" data-wb="#c94f3c">Red</button>
+        <button class="pill" data-wb="erase">Eraser</button>
+        <button class="pill" id="wbclear">Clear</button>
+        <button class="pill" id="wbsave">Save PNG</button>
+      </div>
+      <canvas id="wb" width="1200" height="620"></canvas>
+    </section>
+  </div>
+
+  <div id="vsplit" class="split" hidden></div>
+
+  <!-- ================================================== Chat: the conversation -->
+  <section id="chat" class="glass">
+    <section id="core" class="idle">
+      <div class="corehead"><div><h1 id="headline">What's on your mind?</h1><p id="sub">Ready when you are.</p></div>
+        <button class="chip" id="logbtn" title="Show the whole conversation, or only the last turn">History</button></div>
+      <div id="log"></div>
+      <div id="transcript"></div>
+      <div id="answer"></div>
+    </section>
+  </section>
+
+  <!-- ================================================== Board: cards, up next, what I used -->
+  <aside id="panel" class="glass">
+    <div class="pgrab" aria-hidden="true"></div>
+    <div class="ptitle">
+      <span class="pt"><span id="ptname">Board</span><span class="badge" id="cardcount">00</span></span>
+      <span class="ptabs">
+        <button class="ptab on" data-tab="cards" title="Cards from what you just asked">Board</button>
+        <button class="ptab" data-tab="agenda" title="Deadlines, diary, reminders and habits">Up next</button>
+        <button id="railclose" title="Close">&#10005;</button>
+      </span>
+    </div>
+    <div class="psub"><span class="muted" id="pnote">live context</span></div>
+    <div id="cards"><div id="empty">Nothing on the board yet. Ask Atlas something and the details land here.</div></div>
+    <div id="agenda" hidden></div>
+
+    <section id="inspector" class="closed">
+      <div id="hsplit" class="split" role="separator" aria-orientation="horizontal" tabindex="0" title="Drag to resize"></div>
+      <button id="insptoggle" title="Show what Atlas accessed to answer">
+        <span class="chev">&#9656;</span><span>What I used</span><span class="badge" id="toolcount">0</span><span class="muted" id="insphint"></span>
+      </button>
+      <div id="inspbody">
+        <div class="insphead"><span class="muted">tool &middot; target &middot; status</span><button id="inspclear" class="link">clear</button></div>
+        <div id="tools"></div>
+      </div>
+    </section>
+
+  </aside>
+
+  <footer id="bar" class="glass">
+      <button id="mic" title="Hold to talk, or tap to toggle"><svg viewBox="0 0 24 24" width="20" height="20"><path fill="currentColor" d="M12 15a4 4 0 0 0 4-4V6a4 4 0 0 0-8 0v5a4 4 0 0 0 4 4Zm6-4a6 6 0 0 1-12 0H4a8 8 0 0 0 7 7.93V22h2v-3.07A8 8 0 0 0 20 11Z"/></svg></button>
+      <input id="input" type="text" placeholder="Ask Atlas anything…" autocomplete="off" enterkeyhint="send">
+      <button id="send" title="Send"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+      <button id="stop" title="Interrupt Atlas (Esc)">&#9632;</button>
+      <button id="voicebtn" title="Mute Atlas' voice (text only)"><svg viewBox="0 0 24 24" width="20" height="20"><path fill="currentColor" d="M3 10v4h4l5 5V5L7 10H3Zm13.5 2a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4Z"/></svg></button>
+      <button id="attach" title="Attach a photo, video or document"><svg viewBox="0 0 24 24" width="20" height="20"><path fill="currentColor" d="M16.5 6.5v9a4.5 4.5 0 0 1-9 0V5a3 3 0 0 1 6 0v9.5a1.5 1.5 0 0 1-3 0V6.5H9V14.5a3 3 0 0 0 6 0V5a4.5 4.5 0 0 0-9 0v10.5a6 6 0 0 0 12 0v-9h-1.5Z"/></svg></button>
+      <button id="convobtn" title="Voice mode: keep talking back and forth"><i class="wdot"></i><span>Talk</span></button>
+      <button id="wakebtn" title="Listen for 'Hey Atlas' in this browser"><i class="wdot"></i><span id="wlabel">Hey Atlas</span></button>
+  </footer>
+</main>
+
+<div id="alarmbar" hidden>
+  <div class="ring"><span class="bell">&#9200;</span><span id="alarmtext">Alarm</span></div>
+  <button id="alarmstop">I'm up</button>
+</div>
+<div id="sheet" class="glass" hidden></div>
+<aside id="settings" class="glass" hidden>
+  <div class="shead"><span>Settings</span><button id="sclose" title="Close">&#10005;</button></div>
+  <div class="sbody">
+    <section>
+      <h4>Appearance</h4>
+      <label class="row"><span>Light<small>The page follows the time of day unless you pin one</small></span>
+        <select id="set-theme"><option value="auto">Follows the day</option><option value="dawn">Dawn</option><option value="morning">Morning</option><option value="afternoon">Afternoon</option><option value="golden">Golden hour</option><option value="evening">Evening</option><option value="night">Night</option></select></label>
+      <label class="row"><span>Show what I used<small>The tool log under the board</small></span>
+        <input type="checkbox" id="set-insp"></label>
+      <label class="row"><span>Clear a reply after<small>How long the last answer stays up</small></span>
+        <select id="set-clear"><option value="30">30 seconds</option><option value="120">2 minutes</option><option value="300">5 minutes</option><option value="0">Never</option></select></label>
+    </section>
+    <section>
+      <h4>Voice and microphone</h4>
+      <label class="row"><span>Microphone<small>Master switch for listening on this device</small></span>
+        <input type="checkbox" id="set-mic"></label>
+      <label class="row"><span>Speak replies aloud<small>Off means text only, on this device</small></span>
+        <input type="checkbox" id="set-voice" checked></label>
+    </section>
+    <section>
+      <h4>This machine</h4>
+      <div class="row ro"><span>Connection</span><b id="set-conn">&mdash;</b></div>
+      <div class="row ro"><span>Speech engine</span><b id="set-whisper">&mdash;</b></div>
+      <div class="row ro"><span>Model</span><b id="set-model">&mdash;</b></div>
+      <div class="row ro"><span>Where you are</span><b id="set-presence">&mdash;</b></div>
+      <button id="set-test" class="wide">Send a test notification to my phone</button>
+      <button id="set-restart" class="wide danger">Restart Atlas</button>
+    </section>
+  </div>
+</aside>
+<input id="filepick" type="file" accept="image/*,video/*,.pdf,.txt,.md,.csv,.docx,.doc,.xlsx,.xls,.pptx,.ppt" multiple hidden>
+<div id="drop"><div class="dz"><span>Drop it anywhere</span><small>photos, videos and documents: Atlas will look at them</small></div></div>
+<div id="attached" hidden></div>
+<div id="toast"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js" defer></script>
+<script src="/home.js?v=37"></script>
+<script src="/cards.js?v=37"></script>
+<script src="/voice.js?v=36"></script>
+<script src="/app.js?v=37"></script>
+<script src="/desk.js?v=31" defer></script>
+</body>
+</html>

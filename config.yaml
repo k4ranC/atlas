@@ -1,0 +1,211 @@
+# Atlas configuration: the shipped defaults.
+#
+# Don't put personal details here. Anything about YOU (your name, your city, your notification
+# topic, the names Atlas should recognise) belongs in config.local.yaml, which sits next to this
+# file, overrides it, and is never committed to git. `scripts\setup.ps1` writes it for you.
+# Restart Atlas to apply any change.
+
+user:
+  name: sir                    # what Atlas calls you; setup fills this in
+  address_as: sir              # how it addresses you occasionally ("sir", "boss", or your name)
+
+wake:
+  model: hey_jarvis            # built-in openWakeWord model, or a path to your own .onnx
+                               # (data/models/hey_atlas.onnx is a trained "hey atlas")
+  threshold: 0.5               # 0..1, lower = more sensitive
+  follow_up_seconds: 6         # short follow-up window (used after an alarm is silenced)
+  question_follow_up_seconds: 15   # after Atlas ASKS you something, keep listening this long without the wake word
+  no_speech_seconds: 10            # after the wake word, wait this long for you to start speaking before giving up
+  min_speech_level: 0.007          # quietest sound that counts as you speaking
+  max_speech_level: 0.016          # ceiling on that: a noisy room must never tune your voice out
+  mic_device: null             # null = Windows default input; or a device name substring, e.g. "Microphone Array"
+
+speech:
+  whisper_model: small.en      # tiny.en / base.en / small.en / medium.en
+  device: auto                 # auto | cuda | cpu
+  silence_seconds: 2.5         # trailing silence that ends an utterance (lower = snappier; raise if it cuts you off mid-sentence)
+  max_utterance_seconds: 180
+  # Names Whisper should lean towards. Add yours and your people's in config.local.yaml,
+  # e.g.  names: ["Alex", "Sam", "Atlas"]
+  names: ["Atlas"]
+  # Mishearings replaced wherever they appear (rare words only), e.g.
+  #   always_fix:
+  #     Alex: ["Alecks", "Aleks"]
+  always_fix: {}
+  # Mishearings replaced only where a name plainly belongs ("it's ___", "I'm ___"), for
+  # mishearings that are ordinary English words the rest of the time, e.g.
+  #   name_fix:
+  #     Sam: ["some", "psalm"]
+  name_fix: {}
+
+voice:
+  engine: edge                 # edge (free online, best) | sapi (offline Windows voice)
+  edge_voice: en-GB-RyanNeural # British male. Try en-GB-ThomasNeural, en-US-GuyNeural
+  rate: "+8%"
+  pronounce: {}                # how to say written words aloud (spoken only; the screen keeps the real spelling)
+    # Name: "Pronunciation"      # e.g. Karan: "Curran"
+  output_device: null          # null = Windows default output
+
+brain:
+  claude_model: null           # model the process starts on; null = your Claude Code default. The router below switches per request.
+  routing: sonnet              # auto = Atlas picks a tier per request (atlas/router.py) | or pin one: haiku | sonnet | opus | fable
+  cache_warm_seconds: 300      # a light request stays on the model already warm for this long, rather than
+                               # paying to re-read the whole conversation on a cheaper one
+  builtin_tools: [Bash, PowerShell, Read, Edit, Write, Glob, Grep, WebSearch, WebFetch, ToolSearch, Agent, Monitor]
+                               # Claude Code's own tools Atlas may use; the rest cost ~21k tokens a call (null = all)
+  models:                      # the exact model behind each tier
+    haiku: claude-haiku-5-5    # high-volume, low-complexity: chit-chat, yes/no, short summaries, sorting, lesson extraction
+    sonnet: claude-sonnet-5-5  # well-scoped and quick: one clear action, a specific fix (self-heal), team workers
+    opus: claude-opus-5-5      # the daily driver: multi-step and judgment-heavy work, the scheduled checks
+    fable: claude-fable-5-2    # ambitious, open-ended, high-stakes: redesigns, architecture, strategy; leads the agent team
+  tool_watchdog_seconds: 120   # if Claude sends nothing for this long mid-task (a stuck tool), Atlas kills the turn and says so
+  max_turn_seconds: 1800       # hard ceiling on one turn, however busy it is. Long jobs (research, driving apps) need room
+  new_session_daily: true      # start a fresh conversation each morning
+  max_session_turns: 60        # after this many turns, start fresh: every turn resends the whole
+                               # conversation, so a very long session answers slowly (0 = no limit)
+  max_context_tokens: 90000    # ...or once the conversation is this big, whichever comes first: one
+                               # screen-driving check can add more than dozens of quick questions
+  max_queued: 2                # questions asked while a task is running wait their turn instead of
+                               # cancelling it; this many may wait. Say "stop" to abandon the current one.
+  session_idle_hours: 4        # a session untouched this long is retired too (0 = never)
+  confirm_before_sending: true # ask before sending emails/messages on your behalf
+  restart_grace_seconds: 45   # when restarting itself, wait up to this long to finish the sentence first
+
+# One brain, several bodies. The brain runs on this machine; another machine runs the same tool
+# server with --remote and is listed here, so Atlas can drive its screen, windows and files too.
+# Each entry's name is how you refer to that machine out loud ("open Safari on the mac").
+# Put the real entries in config.local.yaml, not here: the token belongs to that machine only.
+hands: {}
+#  mac:
+#    host: 100.x.y.z          # the other machine's Tailscale IP (tailscale ip -4 there)
+#    port: 8766
+#    token: "..."             # from data/remote_tools.json on that machine, after one --remote run
+#    enabled: true
+
+gemini:
+  enabled: true                # a second brain: takes over when Claude is rate-limited, and watches video
+  model: gemini-3.8-flash      # the standing model. Flash is free-tier; Pro models need billing on the Google key
+  vision_model: ""             # blank = same as above. Video and long documents go here
+  fallback_models:             # tried in order when the one above is busy or out of free allowance.
+    - gemini-3.7-flash         # the free tier meters each model separately, so a chain is also
+    - gemini-3.6-flash         # several daily allowances rather than one
+    - gemini-3.5-flash
+    - gemini-3.1-flash-lite
+    - gemini-flash-latest
+  fallback_when_limited: true  # when Claude says you're out of session or weekly allowance, carry on with Gemini
+  announce_fallback: true      # say so out loud the first time it happens in a session, rather than switching silently
+
+server:
+  host: 0.0.0.0
+  port: 8765
+  # Where the HUD answers from your other devices. Browsers only grant a microphone, location or
+  # notifications to a secure origin, so this must be https -- `tailscale serve --bg https / 
+  # http://localhost:8765` puts a real certificate in front of it. Blank = no remote address.
+  public_url: ""
+
+location:
+  # Fallback only. Times are shown in your computer's own timezone, which travels with you;
+  # this is used only if that cannot be read. Set timezone_follows_laptop: false to pin it.
+  # Weather follows wherever your phone last reported (see "places" in the README).
+  timezone_follows_laptop: true
+  city: London
+  latitude: 51.5072
+  longitude: -0.1276
+  timezone: Europe/London
+
+overlay:
+  enabled: true               # a small always-on-top badge showing he is listening, when the HUD isn't in front
+  corner: bottom-right        # bottom-right | bottom-left | top-right | top-left
+  size: 132                   # pixels square
+  margin: 28
+  opacity: 0.92
+
+hotkeys:
+  enabled: true               # global shortcuts, so the screen can be asked about without saying his name (Windows only)
+  ask_screen: "ctrl+alt+j"    # capture what's on screen, then listen: just talk, no wake word
+  explain_selection: "ctrl+alt+k"   # explain whatever is highlighted, straight away, without speaking
+  hush: "ctrl+alt+."          # stop him talking and wipe anything he has drawn on screen
+
+proactive:
+  morning_brief: "07:30"       # 24h local time, or null to disable
+  minerva_check: null          # course-portal check: 24h local times e.g. ["09:00", "14:00", "19:00"], or null to disable
+  chief_check: ["11:00", "16:30", "21:30"]   # take-initiative pass over everything open; null to disable
+  meeting_heads_up_minutes: 15 # spoken nudge before calendar events
+  network_brief_hour: 19       # if he never went out, the "who to message" brief goes at this hour
+  umbrella_check: true
+  idle_minutes: 10             # laptop untouched this long = you are probably not at the desk: push instead of speak
+
+phone:
+  ntfy_topic: null            # a long, private, random string; subscribe to it in the ntfy phone app
+
+accounts:
+  google_enabled: true         # Gmail + Google Calendar (needs data/google_credentials.json)
+  icloud_enabled: true         # iCloud mail/calendar/reminders (needs data/secrets.yaml)
+  outlook_enabled: true        # classic Outlook desktop accounts via COM
+  whatsapp_enabled: true
+
+calendars:
+  # Which calendars Atlas reads. Names are matched case-insensitively as substrings.
+  # Ask Atlas to "list my calendars" (or hit /api/calendars) to see the exact names.
+  include: []                 # if non-empty, ONLY calendars whose name matches one of these are used
+  exclude: []                 # calendars whose name matches one of these are always skipped (e.g. "Holidays", "Birthdays")
+  quiet: []                   # someone else's calendar (a partner's, a flatmate's): never on screen, in reminders
+                              # or the brief, and only read when Atlas is asked for it by name
+  source_timezone_fixes: {}   # a feed whose clock times are genuinely in a different timezone from the one
+                              # it claims. Not needed for a timetable feed that was actually
+                              # location.timezone being pinned to a home city instead of following the
+                              # laptop (see local_timezone() in config.py) - fixed there, not here.
+                              # name: substring match (case-insensitive); value: the tz its digits are really in.
+
+usage:
+  # The allowance tracker measures your own spend from the Claude Code transcripts and prices it
+  # per model. What it cannot know is how much your plan allows, so these are the calibration:
+  # tell Atlas the percentage Claude is showing ("my five-hour is at 56 percent") and it solves
+  # for them itself and writes them to config.local.yaml.
+  five_hour_budget: 40        # dollars of measured usage that equal a full five-hour window
+  weekly_budget: 600          # ...and a full week
+  week_resets: "thu 21:00"    # when your weekly allowance rolls over
+
+selfheal:
+  enabled: true               # log runtime tool errors as bugs
+  auto_fix: true              # a separate engineer process fixes them and restarts Atlas (smoke-tested, git-reverted if bad)
+  mechanic_model: sonnet      # a specific bug with a reproduction: well-scoped
+  mechanic_timeout: 600
+  max_attempts: 2             # tries per bug before it waits for a human
+  cooldown_seconds: 180       # minimum gap between repair runs
+  learn: true                 # after conversations, distil durable lessons into data/lessons.md (loaded every session)
+  reflect_after_seconds: 300  # exchanges are batched this long, so learning costs one model call, not one per turn
+  reflect_model: haiku        # pulling durable facts out of a conversation: summarising and sorting
+  consolidate_model: sonnet   # rewriting lessons.md must keep every fact: one notch up
+
+speaker:
+  enabled: true               # recognise who is speaking from their voice (needs enrolled voiceprints)
+  gate_page: true             # also apply that to the MacBook/phone pages; turn on once your voice is enrolled from them
+  require_known: true         # ignore a wake-word request whose voice matches nobody enrolled (a video saying "Atlas")
+  threshold: 0.5              # match strictness 0..1 (tuned for the built-in engine); raise it if it names the wrong person
+
+class_alarms:
+  enabled: false               # wake him before his first class and ring when it is time to leave for each one
+  wake_minutes: 45             # before the first class of the day
+  leave_minutes: 20            # before every class; skipped when the last class is still running
+
+plans:
+  enabled: true                # spot plans in messages and overheard speech and offer to set them
+  ambient: true                # laptop mic only: transcribe speech not addressed to Atlas, locally; nothing is saved unless it looks like a plan
+  model: haiku                 # the cheap model that reads the candidate lines in batches
+  keep_hours: 24               # unread candidate lines are dropped after this long
+  auto_after: 0                # 0 = always ask. N = after N approvals with few refusals, set safe ones by itself
+
+alarms:
+  gap_seconds: 1.2            # gap between the early rings: near-continuous, but long enough that the mic can hear you say stop
+  relentless_rings: 12        # ring back to back this many times before easing off to repeat_seconds
+  repeat_seconds: 8           # gap between rings once the relentless burst is over
+  give_up_minutes: 10         # stop ringing after this long, so it can never run forever
+  snooze_minutes: 5           # "snooze" pushes the alarm back by this much
+
+team:                        # the agent team (team_run)
+  lead_model: fable          # splits the goal and writes the final answer: open-ended judgment
+  worker_model: sonnet       # each worker does one well-scoped part
+
+desktop:                     # the desktop app (desktop/ in this repo; see the README)
+  python_tray: true          # false once the app is installed: its tray has the mic, voice and quit switches

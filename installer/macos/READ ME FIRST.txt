@@ -1,0 +1,62 @@
+ATLAS - macOS
+
+HOW TO INSTALL
+--------------
+
+  RIGHT-CLICK on "Install Atlas.command"  ->  choose "Open"  ->  click "Open" again.
+
+That is it. The installer does the rest.
+
+
+WHY RIGHT-CLICK AND NOT DOUBLE-CLICK?
+
+Because this app is not signed with an Apple developer certificate yet. macOS blocks
+anything unsigned that arrived from another computer, and a double-click just fails with
+"Operation not permitted" or "cannot be opened because it is from an unidentified
+developer". Right-click -> Open is Apple's own way of saying "I trust this one", and you
+only have to do it once.
+
+
+WHAT IT DOES
+
+  - copies Atlas into your home folder (~/Atlas)
+  - installs uv, which runs the Python side
+  - asks you a few questions (your name, your city, a voice)
+  - downloads what it needs, which takes a few minutes
+  - puts an Atlas icon on your Desktop
+
+Nothing is installed into system folders, and it never asks for your password.
+
+
+YOU WILL ALSO NEED
+
+  Claude Code      https://claude.com/product/claude-code  (install it however Anthropic's page says;
+                   Node.js is only needed if you choose the npm route)
+  A Claude account Pro or Max. Sign in once by running:  claude
+
+The installer checks for these and tells you if any are missing, so you can just run it
+and see.
+
+
+AFTER INSTALLING
+
+macOS will not let any app watch the screen or use the keyboard without permission.
+Open System Settings > Privacy & Security and switch Terminal on under:
+
+  Microphone          so Atlas can hear you
+  Screen Recording    so it can see your screen
+  Accessibility       so it can click, type and move windows
+
+Without Accessibility, clicking and typing fail silently - Atlas will say it did
+something and nothing will happen. It is the most common thing to miss.
+
+
+THEN
+
+Double-click Atlas on your Desktop, and say: Hey Atlas
+
+
+PROBLEMS?
+
+Open Terminal and run:   cd ~/Atlas && ./scripts/run.sh
+That shows the errors instead of closing the window.

@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Atlas</title>
+<link rel="stylesheet" href="orb.css">
+</head>
+<body data-state="offline">
+<main id="pill">
+  <div id="top">
+    <button id="orb" title="Talk to Atlas" aria-label="Talk to Atlas"><span class="core"></span></button>
+    <div id="text">
+      <div id="status" aria-live="polite">Connecting</div>
+      <div id="said"></div>
+    </div>
+    <div id="btns">
+      <button id="voice" title="Mute Atlas' voice (text only)" aria-label="Atlas' voice"><svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z"/><path class="wave" d="M16.5 9a4 4 0 0 1 0 6"/><path class="cross" d="M17 9.5l5 5M22 9.5l-5 5"/></svg></button>
+      <button id="hud" title="Open the desk" aria-label="Open the desk"><svg viewBox="0 0 24 24"><path d="M4 5h16v14H4zM4 9h16M9 9v10"/></svg></button>
+      <button id="close" title="Hide (Esc)" aria-label="Hide"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    </div>
+  </div>
+  <div id="reply" aria-live="polite"></div>
+  <div id="alarm" hidden><span id="alarmtext">Alarm</span><button id="alarmstop">I'm up</button></div>
+  <form id="ask" autocomplete="off"><input id="input" placeholder="Ask Atlas" aria-label="Ask Atlas" spellcheck="false"><button id="send" title="Send" aria-label="Send"><svg viewBox="0 0 24 24"><path d="M5 12h13M13 6l6 6-6 6"/></svg></button></form>
+</main>
+<script src="orb.js"></script>
+</body>
+</html>

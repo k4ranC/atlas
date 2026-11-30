@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Atlas · Working</title>
+<!-- The desktop app's activity window: what Atlas is doing right now, one row per tool. -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/style.css">
+<link rel="stylesheet" href="/desktop/win.css">
+<style>
+  #acts { list-style: none; margin: 0; padding: 0 14px 12px; display: flex; flex-direction: column; gap: 2px; max-height: 300px; overflow-y: auto; }
+  #acts li { display: grid; grid-template-columns: 18px 1fr auto; align-items: center; gap: 4px 10px; padding: 6px 0; border-top: 1px solid var(--rule); }
+  #acts li:first-child { border-top: 0; }
+  #acts svg { width: 15px; height: 15px; color: var(--accent); }
+  #acts .n { font-weight: 600; font-size: 12.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #acts .s { grid-column: 2 / 4; color: var(--ink2); font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #acts .st { font-family: var(--mono); font-size: 10px; letter-spacing: .1em; text-transform: uppercase; color: var(--ink3); }
+  #acts li.running .st { color: var(--accent-ink); }
+  #acts li.running .st::before { content: ''; display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: var(--accent); margin-right: 6px; vertical-align: 1px; animation: pulse 1.2s infinite; }
+  #acts li.error .st { color: var(--bad); }
+  #acts li.arrive { animation: rowin .35s cubic-bezier(.16, 1, .3, 1) both; }
+  @keyframes rowin { from { opacity: 0; transform: translateY(-4px); } }
+  #clock { font-family: var(--mono); font-size: 10px; color: var(--ink3); margin-right: 4px; }
+  @media (prefers-reduced-motion: reduce) { #acts li.arrive, #acts li.running .st::before { animation: none; } }
+</style>
+</head>
+<body class="win">
+<main id="frame">
+  <header id="winbar">
+    <span id="wintitle">Working</span><span id="clock"></span>
+    <button id="pin" title="Keep on top" aria-label="Keep on top" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M9 4h6l-1 6 4 3v2H6v-2l4-3zM12 15v6"/></svg></button>
+    <button id="winclose" title="Close" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  </header>
+  <ul id="acts"></ul>
+</main>
+<script src="/cards.js"></script>
+<script src="/desktop/activity.js"></script>
+</body>
+</html>

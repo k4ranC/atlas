@@ -1,0 +1,97 @@
+/* The orb pill. Warm glass, a colour that follows Atlas's state, and no motion at all when idle. */
+:root {
+  --ink: #2b211b; --ink2: #6f5f53; --glass: rgba(255, 249, 243, .86); --edge: rgba(255, 255, 255, .9);
+  --line: rgba(80, 50, 30, .12); --field: rgba(255, 255, 255, .7);
+  --glow: 233, 160, 84;              /* idle: warm amber */
+  --lv: 0;                           /* voice level 0..1, set while someone is talking */
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI Variable Text", "Segoe UI", Inter, system-ui, sans-serif;
+  color-scheme: light dark;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --ink: #f5ece4; --ink2: #b9a99c; --glass: rgba(38, 30, 26, .84); --edge: rgba(255, 255, 255, .16);
+    --line: rgba(255, 255, 255, .1); --field: rgba(255, 255, 255, .08); }
+}
+body[data-state="listening"]    { --glow: 38, 196, 170; }
+body[data-state="transcribing"] { --glow: 38, 196, 170; }
+body[data-state="thinking"]     { --glow: 150, 112, 235; }
+body[data-state="working"]      { --glow: 82, 140, 240; }
+body[data-state="speaking"]     { --glow: 240, 120, 92; }
+body[data-state="offline"]      { --glow: 150, 140, 132; }
+
+* { box-sizing: border-box; }
+html, body { margin: 0; background: transparent; overflow: hidden; }
+body { padding: 16px; color: var(--ink); font-size: 13px; -webkit-font-smoothing: antialiased; user-select: none; }
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; -webkit-app-region: no-drag; }
+svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+
+#pill {
+  -webkit-app-region: drag;
+  background: var(--glass); border-radius: 22px; padding: 10px 12px 10px 10px;
+  box-shadow: inset 0 1px 0 var(--edge), inset 0 0 0 1px var(--line),
+    0 1px 2px rgba(40, 20, 10, .12), 0 6px 16px -6px rgba(40, 20, 10, .22), 0 0 22px -8px rgba(var(--glow), .5);
+  transition: box-shadow .6s ease;
+}
+#top { display: flex; align-items: center; gap: 11px; }
+
+/* the orb itself: a lit sphere whose colour is the state and whose size breathes with the voice */
+#orb { position: relative; flex: 0 0 auto; width: 44px; height: 44px; border-radius: 50%; }
+#orb .core {
+  position: absolute; inset: 0; border-radius: 50%;
+  background: radial-gradient(circle at 34% 30%, rgba(255, 255, 255, .95) 0 6%, rgba(var(--glow), .95) 38%, rgba(var(--glow), .55) 70%, rgba(var(--glow), .25) 100%);
+  box-shadow: 0 0 calc(10px + var(--lv) * 26px) rgba(var(--glow), calc(.45 + var(--lv) * .4)), inset 0 -4px 10px rgba(0, 0, 0, .12);
+  transform: scale(calc(1 + var(--lv) * .14));
+  transition: background .6s ease;
+}
+body[data-state="thinking"] #orb .core, body[data-state="working"] #orb .core { animation: breathe 2.4s ease-in-out infinite; }
+body[data-state="listening"] #orb .core { animation: breathe 1.6s ease-in-out infinite; }
+body[data-state="offline"] #orb .core { filter: saturate(.3); opacity: .7; }
+@keyframes breathe { 50% { transform: scale(1.07); filter: brightness(1.08); } }
+#orb:focus-visible { outline: 2px solid rgba(var(--glow), .9); outline-offset: 3px; }
+
+#text { flex: 1; min-width: 0; }
+#status { font-weight: 600; font-size: 13.5px; letter-spacing: .01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#said { color: var(--ink2); font-size: 12px; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#said:empty::before { content: attr(data-hint); }
+#btns { display: flex; gap: 2px; align-self: flex-start; }
+#btns button { width: 26px; height: 26px; border-radius: 9px; display: grid; place-items: center; color: var(--ink2); }
+#btns button:hover { background: var(--field); color: var(--ink); }
+#voice .cross, body.quiet #voice .wave { display: none; }
+body.quiet #voice .cross { display: inline; }
+
+#reply { display: none; margin: 9px 2px 0 55px; line-height: 1.45; font-size: 13px; max-height: 320px; overflow-y: auto;
+  user-select: text; -webkit-app-region: no-drag; white-space: pre-wrap; overflow-wrap: anywhere; }
+body.has-reply #reply { display: block; }
+#reply::-webkit-scrollbar { width: 6px; } #reply::-webkit-scrollbar-thumb { background: var(--line); border-radius: 3px; }
+
+#alarm { display: flex; align-items: center; gap: 10px; margin: 9px 0 0 55px; font-weight: 600; }
+#alarm[hidden] { display: none; }
+#alarm button { margin-left: auto; padding: 6px 14px; border-radius: 10px; background: rgb(var(--glow)); color: #fff; font-weight: 600; }
+
+#ask { display: none; margin: 9px 0 0 55px; align-items: center; gap: 6px; -webkit-app-region: no-drag; }
+body.focused #ask, body.typing #ask { display: flex; }
+#input { flex: 1; min-width: 0; font: inherit; font-size: 13.5px; color: var(--ink); background: var(--field); border: 0;
+  border-radius: 11px; padding: 8px 11px; outline: none; box-shadow: inset 0 0 0 1px var(--line); }
+#input:focus { box-shadow: inset 0 0 0 1.5px rgba(var(--glow), .8); }
+#send { width: 32px; height: 32px; border-radius: 11px; display: grid; place-items: center; background: rgba(var(--glow), .9); color: #fff; }
+
+/* ---------------------------------------------------------------- on an OS material (glass.js)
+   The window is the glass: no margin, no drawn shadow (the OS casts one), corners the OS's. The page adds
+   a warm wash that takes on the state's colour, and the thin bright edge along the top. */
+:root { --tint: rgba(255, 246, 236, .5); --spec: rgba(255, 255, 255, .85); --winr: 0px; }
+@media (prefers-color-scheme: dark) { :root { --tint: rgba(44, 32, 30, .42); --spec: rgba(255, 255, 255, .22); } }
+html[data-material="glass"] { --winr: 22px; } html[data-material="vibrancy"] { --winr: 10px; } html[data-material="acrylic"] { --winr: 8px; }
+html[data-material] body { padding: 0; }
+html[data-material] #pill {
+  border-radius: var(--winr);
+  background: radial-gradient(120% 140% at 0% 50%, rgba(var(--glow), .30), rgba(var(--glow), 0) 55%), var(--tint);
+  box-shadow: inset 0 1px 0 var(--spec), inset 0 0 0 1px rgba(255, 255, 255, .14);
+  transition: background .8s ease;
+}
+/* Liquid Glass is very clear: dimmed enough that the words stay readable over anything */
+html[data-material="glass"] #pill { background: radial-gradient(120% 140% at 0% 50%, rgba(var(--glow), .3), rgba(var(--glow), 0) 55%), rgba(255, 248, 240, .4); }
+@media (prefers-color-scheme: dark) { html[data-material="glass"] #pill { background: radial-gradient(120% 140% at 0% 50%, rgba(var(--glow), .3), rgba(var(--glow), 0) 55%), rgba(30, 22, 26, .5); } }
+
+@media (prefers-reduced-motion: reduce) {
+  #orb .core { animation: none !important; transform: none; transition: none; }
+  #pill { transition: none; }
+}
