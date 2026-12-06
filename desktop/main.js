@@ -105,6 +105,8 @@ ipcMain.on('hide', (e) => {
   glass.shrinkInto(win, orb && orb.isVisible() ? orb.getBounds() : null, () => { if (!win.isDestroyed()) win.close(); });
 });
 ipcMain.on('open-hud', () => { if (SERVER) shell.openExternal(SERVER); });
+ipcMain.on('close-all', () => { if (WM) WM.closeAll(); });
+ipcMain.on('show-all', () => { if (WM) WM.showAll(); });
 ipcMain.on('open-desk', () => { if (WM && SERVER && online) WM.openDesk(); });
 ipcMain.on('online', (_e, yes) => { online = yes; paintTray(); });
 let speakHere = true;   // the orb owns this; the tray only mirrors it

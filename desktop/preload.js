@@ -19,6 +19,8 @@ contextBridge.exposeInMainWorld('atlasApp', {
   ready: () => ipcRenderer.send('ready'),                     // a window's page is ready for its cards
   gone: (id) => ipcRenderer.send('gone', id),                 // a card left this window
   pin: (on) => ipcRenderer.send('pin', !!on),
+  closeAll: () => ipcRenderer.send('close-all'),              // the orb's button: every pop-out, pinned or not
+  showAll: () => ipcRenderer.send('show-all'),                // a click on the pill: every pop-out comes to the front
   openHud: () => ipcRenderer.send('open-hud'),
   openDesk: () => ipcRenderer.send('open-desk'),
   onCommand: (fn) => ipcRenderer.on('command', (_e, cmd, arg) => fn(cmd, arg)),

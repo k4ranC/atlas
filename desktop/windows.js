@@ -171,7 +171,16 @@ module.exports = function windowManager({ server, preload, placed, remember, orb
     },
     openDesk,
     tidy() { for (const e of wins.values()) if (!e.pinned && e.kind !== 'desk') e.win.close(); },
-    showAll() { for (const e of wins.values()) e.win.showInactive(); },
+    closeAll() { for (const e of wins.values()) if (e.kind !== 'desk') e.win.close(); },
+    // Briefly always-on-top is what makes Windows actually lift a window over another app's.
+    showAll() {
+      for (const e of wins.values()) {
+        const w = e.win; if (w.isDestroyed()) continue;
+        if (w.isMinimized()) w.restore();
+        w.showInactive(); w.setAlwaysOnTop(true, 'floating'); w.moveTop();
+        if (!e.pinned) w.setAlwaysOnTop(false);
+      }
+    },
     count: () => wins.size,
   };
 };

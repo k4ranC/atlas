@@ -126,9 +126,11 @@
   }
   $('voice').addEventListener('click', () => setVoice(document.body.classList.contains('quiet')));
   if (!LOCAL) paintVoice(PREFS.get('voice', '1') !== '1');
+  $('clearwin').addEventListener('click', () => app.closeAll && app.closeAll());
   $('hud').addEventListener('click', () => (S.ws ? app.openDesk() : toast("Laptop's asleep")));
   $('alarmstop').addEventListener('click', () => { send({ type: 'text', text: "I'm up" }); $('alarm').hidden = true; });
   document.addEventListener('pointerdown', () => { try { V && V.ensureAudio(); } catch (e) {} });
+  pill.addEventListener('pointerdown', () => app.showAll && app.showAll());
   document.addEventListener('keydown', (e) => {
     if (e.key !== 'Escape') return;
     if (['thinking', 'working', 'speaking'].includes(S.state)) { send({ type: 'stop' }); S.queue = []; if (V) V.stopAudio(); }
